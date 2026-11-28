@@ -131,5 +131,19 @@ def test_save_load(special_tokens):
     for file in ["test_tokenizer_tmp.model", "test_tokenizer_tmp.vocab"]:
         os.remove(file)
 
+
+def test_save_load_custom_split_pattern(tmp_path):
+    tokenizer = RegexTokenizer(pattern=r".+")
+    tokenizer.train("a1", 257)
+    prefix = tmp_path / "custom"
+    tokenizer.save(str(prefix))
+
+    restored = RegexTokenizer()
+    restored.load(str(prefix.with_suffix(".model")))
+
+    assert tokenizer.encode("a1") == [256]
+    assert restored.encode("a1") == tokenizer.encode("a1")
+
+
 if __name__ == "__main__":
     pytest.main()
