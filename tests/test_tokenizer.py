@@ -76,6 +76,22 @@ def test_gpt4_tiktoken_equality_special_tokens():
     gpt4_tokenizer_ids = tokenizer.encode(specials_string, allowed_special="all")
     assert gpt4_tokenizer_ids == tiktoken_ids
 
+def test_none_raise_rejects_special_tokens_with_valueerror():
+    tokenizer = RegexTokenizer()
+    tokenizer.register_special_tokens(special_tokens)
+    for token in special_tokens:
+        with pytest.raises(ValueError, match="disallowed special token found in text"):
+            tokenizer.encode(f"hello {token} world", allowed_special="none_raise")
+
+
+def test_none_raise_still_rejects_with_optimizations_enabled():
+    # the old `assert`-based guard vanished under `python -O`; an explicit ValueError does not
+    tokenizer = RegexTokenizer()
+    tokenizer.register_special_tokens(special_tokens)
+    with pytest.raises(ValueError, match="disallowed special token found in text"):
+        tokenizer.encode(f"hello {next(iter(special_tokens))} world", allowed_special="none_raise")
+
+
 # reference test to add more tests in the future
 @pytest.mark.parametrize("tokenizer_factory", [BasicTokenizer, RegexTokenizer])
 def test_wikipedia_example(tokenizer_factory):
