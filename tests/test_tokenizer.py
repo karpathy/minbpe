@@ -106,6 +106,15 @@ def test_wikipedia_example(tokenizer_factory):
     assert ids == [258, 100, 258, 97, 99]
     assert tokenizer.decode(tokenizer.encode(text)) == text
 
+@pytest.mark.parametrize("pattern", [r"(\w+)| +", r"(\w+)|( +)"])
+def test_regex_capturing_groups(pattern):
+    tokenizer = RegexTokenizer(pattern)
+    text = "ab   cd"
+    tokenizer.train(text, 257)
+    # Two adjacent space pairs make this the most frequent merge.
+    assert tokenizer.encode(text) == [97, 98, 256, 32, 99, 100]
+    assert tokenizer.decode(tokenizer.encode(text)) == text
+
 @pytest.mark.parametrize("special_tokens", [{}, special_tokens])
 def test_save_load(special_tokens):
     # take a bit more complex piece of text and train the tokenizer, chosen at random
