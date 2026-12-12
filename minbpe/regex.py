@@ -38,7 +38,7 @@ class RegexTokenizer(Tokenizer):
         num_merges = vocab_size - 256
 
         # split the text up into text chunks
-        text_chunks = re.findall(self.compiled_pattern, text)
+        text_chunks = (match.group() for match in self.compiled_pattern.finditer(text))
 
         # input text preprocessing
         ids = [list(ch.encode("utf-8")) for ch in text_chunks]
@@ -111,7 +111,7 @@ class RegexTokenizer(Tokenizer):
     def encode_ordinary(self, text):
         """Encoding that ignores any special tokens."""
         # split text into chunks of text by categories defined in regex pattern
-        text_chunks = re.findall(self.compiled_pattern, text)
+        text_chunks = (match.group() for match in self.compiled_pattern.finditer(text))
         # all chunks of text are encoded separately, then results are joined
         ids = []
         for chunk in text_chunks:
