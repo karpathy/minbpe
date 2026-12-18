@@ -106,7 +106,7 @@ def test_wikipedia_example(tokenizer_factory):
     assert ids == [258, 100, 258, 97, 99]
     assert tokenizer.decode(tokenizer.encode(text)) == text
 
-@pytest.mark.parametrize("special_tokens", [{}, special_tokens])
+@pytest.mark.parametrize("special_tokens", [{}, special_tokens, {"<|end of text|>": 100257}])
 def test_save_load(special_tokens):
     # take a bit more complex piece of text and train the tokenizer, chosen at random
     text = llama_text
@@ -123,6 +123,7 @@ def test_save_load(special_tokens):
     # re-load the tokenizer
     tokenizer = RegexTokenizer()
     tokenizer.load("test_tokenizer_tmp.model")
+    assert tokenizer.special_tokens == special_tokens
     # verify that decode(encode(x)) == x
     assert tokenizer.decode(ids) == text
     assert tokenizer.decode(tokenizer.encode(text, "all")) == text
