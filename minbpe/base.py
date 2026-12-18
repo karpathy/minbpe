@@ -153,7 +153,7 @@ class Tokenizer:
             # read the special tokens
             num_special = int(f.readline().strip())
             for _ in range(num_special):
-                special, special_idx = f.readline().strip().split()
+                special, special_idx = f.readline().rsplit(" ", 1)
                 special_tokens[special] = int(special_idx)
             # read the merges
             for line in f:
