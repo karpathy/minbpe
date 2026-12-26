@@ -131,5 +131,25 @@ def test_save_load(special_tokens):
     for file in ["test_tokenizer_tmp.model", "test_tokenizer_tmp.vocab"]:
         os.remove(file)
 
+def test_replace_special_tokens_after_load(tmp_path):
+    prefix = str(tmp_path / "tokenizer")
+    tokenizer = RegexTokenizer()
+    tokenizer.train("aaaa", 257)
+    tokenizer.register_special_tokens({"<old>": 257})
+    tokenizer.save(prefix)
+
+    loaded = RegexTokenizer()
+    loaded.register_special_tokens({"<stale>": 258})
+    loaded.load(prefix + ".model")
+    assert loaded.decode([256, 257]) == "aa<old>"
+    with pytest.raises(ValueError):
+        loaded.decode([258])
+    loaded.register_special_tokens({"<new>": 257})
+    assert loaded.decode(loaded.encode("aa<new>", "all")) == "aa<new>"
+    loaded.register_special_tokens({})
+    with pytest.raises(ValueError):
+        loaded.decode([257])
+
+
 if __name__ == "__main__":
     pytest.main()
