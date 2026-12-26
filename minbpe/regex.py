@@ -69,6 +69,14 @@ class RegexTokenizer(Tokenizer):
         self.merges = merges # used in encode()
         self.vocab = vocab   # used in decode()
 
+    def load(self, model_file):
+        super().load(model_file)
+        # Keep special tokens separate from mergeable tokens, as in train().
+        # Otherwise stale entries in vocab shadow later registrations.
+        self.register_special_tokens(self.special_tokens)
+        for idx in self.inverse_special_tokens:
+            del self.vocab[idx]
+
     def register_special_tokens(self, special_tokens):
         # special_tokens is a dictionary of str -> int
         # example: {"<|endoftext|>": 100257}
